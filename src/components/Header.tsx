@@ -17,7 +17,7 @@ const Header = ({ onVoiceResult }: HeaderProps) => {
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
   const toggleVoice = useCallback(() => {
-    const SpeechRecognition = window.SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast.error(t("voiceNotSupported"));
       return;
