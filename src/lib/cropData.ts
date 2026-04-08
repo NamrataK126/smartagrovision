@@ -84,22 +84,58 @@ export function predictYield(data: FarmFormData): number {
   return Math.round(preset.expectedYield * Math.max(0.3, Math.min(1.3, score)) * 10) / 10;
 }
 
-export function recommendCrop(data: FarmFormData): { name: string; emoji: string; reason: string } {
-  let bestCrop = "maize";
-  let bestScore = 0;
-  for (const [key, preset] of Object.entries(cropPresets)) {
-    const phScore = 1 - Math.abs(data.soilPh - preset.ph) / 7;
-    const rainScore = 1 - Math.abs(data.rainfall - preset.rainfall) / 2000;
-    const tempScore = 1 - Math.abs(data.temperature - preset.temperature) / 30;
-    const humScore = 1 - Math.abs(data.humidity - preset.humidity) / 100;
-    const score = (phScore + rainScore + tempScore + humScore) / 4 * 100;
-    if (score > bestScore) {
-      bestScore = score;
-      bestCrop = key;
-      }
+export interface CropRecommendation {
+  name: string;
+  emoji: string;
+  reason: string;
+  fertilizerAdvice: string;
+  bestTimeToGrow: string;
+  irrigationAdvice: string;
+}
+
+const recommendationData: Record<string, Omit<CropRecommendation, 'reason'>> = {
+  wheat: {
+    name: "Wheat", emoji: "🌾",
+    fertilizerAdvice: "Apply 120 kg/ha Nitrogen in split doses. Use 60 kg/ha Phosphorus at sowing. Add Potassium based on soil test.",
+    bestTimeToGrow: "October to December (Rabi season). Harvest in March–April.",
+    irrigationAdvice: "Irrigate at crown root initiation, tillering, jointing, flowering, and grain filling stages. Total 4–6 irrigations needed.",
+  },
+  rice: {
+    name: "Rice", emoji: "🌾",
+    fertilizerAdvice: "Apply 80–100 kg/ha Nitrogen in 3 splits. Use 40 kg/ha Phosphorus as basal dose. Apply 40 kg/ha Potassium.",
+    bestTimeToGrow: "June to July (Kharif season). Harvest in October–November.",
+    irrigationAdvice: "Maintain 5 cm standing water during vegetative stage. Drain field 15 days before harvest. Requires 1200–1500 mm water.",
+  },
+  barley: {
+    name: "Barley", emoji: "🌿",
+    fertilizerAdvice: "Apply 60–80 kg/ha Nitrogen and 40 kg/ha Phosphorus. Barley is less demanding on fertilizers than wheat.",
+    bestTimeToGrow: "October to November (Rabi season). Harvest in March–April.",
+    irrigationAdvice: "Requires 2–3 irrigations. Critical stages: crown root initiation and heading. Tolerates mild drought.",
+  },
+  pulses: {
+    name: "Pulses", emoji: "🌿",
+    fertilizerAdvice: "Apply 20 kg/ha Nitrogen as starter dose. Use 40–60 kg/ha Phosphorus. Pulses fix their own nitrogen via root nodules.",
+    bestTimeToGrow: "June–July (Kharif) or October–November (Rabi) depending on variety.",
+    irrigationAdvice: "Light irrigation at flowering and pod formation. Avoid waterlogging. Total 2–3 irrigations sufficient.",
+  },
+};
+
+export function recommendCrop(data: FarmFormData): CropRecommendation {
+  let cropKey: string;
+  if (data.soilPh >= 6 && data.soilPh <= 7.5) {
+    cropKey = "wheat";
+  } else if (data.soilPh >= 5 && data.soilPh < 6) {
+    cropKey = "rice";
+  } else if (data.soilPh > 7.5) {
+    cropKey = "barley";
+  } else {
+    cropKey = "pulses";
   }
-  const p = cropPresets[bestCrop];
-  return { name: p.name, emoji: p.emoji, reason: `${p.name} is the best crop to cultivate based on your soil and climate conditions` };
+  const rec = recommendationData[cropKey];
+  return {
+    ...rec,
+    reason: `${rec.name} is the best crop to cultivate based on your soil pH of ${data.soilPh}`,
+  };
 }
 
 export function compareCrops(data: FarmFormData): CropComparison[] {

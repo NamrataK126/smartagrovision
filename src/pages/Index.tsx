@@ -20,19 +20,16 @@ const Index = () => {
   const [selectedQuickCrop, setSelectedQuickCrop] = useState("");
   const [loading, setLoading] = useState(false);
   const [yieldResult, setYieldResult] = useState<number | null>(null);
-  const [recommendation, setRecommendation] = useState<{ name: string; emoji: string; reason: string } | null>(null);
+  const [recommendation, setRecommendation] = useState<import("@/lib/cropData").CropRecommendation | null>(null);
   const [comparison, setComparison] = useState<CropComparison[] | null>(null);
 
   const handleQuickCrop = useCallback((crop: string) => {
     setSelectedQuickCrop(crop);
     const preset = cropPresets[crop];
-    setFormData({
-      ...formData,
+    setFormData(prev => ({
+      ...prev,
       cropType: crop,
-      soilPh: preset.ph, nitrogen: preset.nitrogen, phosphorus: preset.phosphorus,
-      potassium: preset.potassium, rainfall: preset.rainfall,
-      temperature: preset.temperature, humidity: preset.humidity,
-    });
+    }));
     setYieldResult(null);
     setRecommendation(null);
     setComparison(null);

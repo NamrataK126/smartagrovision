@@ -9,7 +9,7 @@ const QuickStart = ({ selectedCrop, onSelectCrop }: QuickStartProps) => {
   return (
     <div className="bg-card border border-border rounded-lg p-6 animate-fade-in">
       <h2 className="text-lg font-semibold text-foreground mb-1">Quick Start</h2>
-      <p className="text-sm text-muted-foreground mb-4">Tap a crop for preset values</p>
+      <p className="text-sm text-muted-foreground mb-4">Tap a crop to select it</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
         {Object.entries(cropPresets).map(([key, crop]) => (
           <button
