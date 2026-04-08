@@ -14,7 +14,7 @@ interface HeaderProps {
 const Header = ({ onVoiceResult }: HeaderProps) => {
   const { lang, setLang, t } = useLanguage();
   const [listening, setListening] = useState(false);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const recognitionRef = useRef<any>(null);
 
   const toggleVoice = useCallback(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
